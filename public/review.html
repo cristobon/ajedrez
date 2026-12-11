@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revisión de partida · Ajedrez</title>
+  <link rel="stylesheet" href="/vendor/chessground.base.css">
+  <link rel="stylesheet" href="/vendor/chessground.brown.css">
+  <link rel="stylesheet" href="/vendor/chessground.cburnett.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/review.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
+</head>
+<body class="review-page">
+  <header class="topbar">
+    <a class="brand" href="/">♞ Ajedrez</a>
+    <div class="spacer"></div>
+    <div class="sound-slot" id="sound-slot"></div>
+    <a id="back-to-game" class="btn btn-sm" href="#">Ver la partida</a>
+  </header>
+
+  <!-- Pantalla de progreso mientras se analiza -->
+  <section id="loading" class="loading">
+    <div class="panel loading-card">
+      <h1>Analizando la partida</h1>
+      <p class="muted small" id="loading-sub">Preparando el motor…</p>
+      <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+      <p class="faint small" id="progress-text">0 / 0 posiciones</p>
+    </div>
+  </section>
+
+  <section id="error" class="loading" hidden>
+    <div class="panel loading-card">
+      <h1>No se pudo analizar</h1>
+      <p class="muted small" id="error-text"></p>
+      <a class="btn" href="/">Volver al inicio</a>
+    </div>
+  </section>
+
+  <!-- Revisión: tablero dominante a la izquierda y un único panel de
+       análisis a la derecha (como el análisis de Chess.com). Todo lo que no es
+       tablero vive en el panel, para que la columna del tablero solo tenga que
+       descontar las dos tarjetas de jugador al calcular su tamaño. -->
+  <main id="review" class="review" hidden>
+   <div class="review-grid">
+    <div class="board-column">
+      <div class="player" id="player-top">
+        <div class="avatar" id="top-avatar">🤖</div>
+        <div class="player-info">
+          <div class="player-name" id="top-name">Negras</div>
+          <div class="meta" id="top-meta"></div>
+        </div>
+      </div>
+
+      <!-- La barra de evaluación va al lado del tablero y tiene su misma altura. -->
+      <div class="evalbar"><div class="evalbar-white" id="evalbar-white"></div></div>
+      <div class="board-area"><div id="board" class="cg-wrap"></div></div>
+
+      <div class="player" id="player-bottom">
+        <div class="avatar" id="bottom-avatar">🧑</div>
+        <div class="player-info">
+          <div class="player-name" id="bottom-name">Blancas</div>
+          <div class="meta" id="bottom-meta"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="analysis-panel">
+      <header class="ap-head">
+        <h1 class="ap-title visually-hidden"><span class="ap-title-icon" aria-hidden="true">★</span> Revisión</h1>
+        <nav class="ap-tabs" role="tablist">
+          <button class="ap-tab active" role="tab" data-tab="analysis" aria-selected="true">
+            <span class="ap-tab-icon" aria-hidden="true">📈</span><span>Análisis</span>
+          </button>
+          <button class="ap-tab" role="tab" data-tab="summary" aria-selected="false">
+            <span class="ap-tab-icon" aria-hidden="true">📊</span><span>Resumen</span>
+          </button>
+          <button class="ap-tab" role="tab" data-tab="moments" id="tab-moments" aria-selected="false">
+            <span class="ap-tab-icon" aria-hidden="true">🔑</span><span>Momentos</span>
+          </button>
+        </nav>
+      </header>
+
+      <!-- Pestaña Análisis: coach, precisión, gráfico y jugadas. -->
+      <div class="ap-body" data-pane="analysis">
+        <!-- Comentario del motor, en burbuja tipo "coach" -->
+        <section class="coach" id="coach">
+          <div class="coach-avatar" id="coach-avatar">🤖</div>
+          <div class="coach-bubble" id="coach-bubble">
+            <div class="coach-bubble-head">
+              <span class="coach-badge" id="coach-badge"></span>
+              <span class="coach-title" id="coach-title">Selecciona una jugada</span>
+              <span class="coach-result-pill" id="coach-result-pill" hidden></span>
+            </div>
+            <p class="coach-sub" id="coach-sub">Usa las flechas ← → para recorrer la partida.</p>
+            <div class="coach-foot">
+              <div class="coach-detail" id="coach-detail" hidden></div>
+              <!-- Solo aparece si el comentario no cabe en las líneas visibles -->
+              <button class="coach-more" id="coach-more" type="button" aria-expanded="false" hidden>Ver más</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Franja compacta de precisión: blancas · etiqueta · negras -->
+        <div class="accuracy-row">
+          <div class="accuracy-col white">
+            <span class="side-dot" title="Blancas" aria-label="Blancas"></span>
+            <span class="value" id="acc-white">–</span>
+            <span class="rating" id="rating-white"></span>
+          </div>
+          <div class="accuracy-mid">Precisión</div>
+          <div class="accuracy-col black">
+            <span class="rating" id="rating-black"></span>
+            <span class="value" id="acc-black">–</span>
+            <span class="side-dot" title="Negras" aria-label="Negras"></span>
+          </div>
+        </div>
+
+        <div class="opening-row">
+          <span id="opening-name">—</span>
+          <!-- Resultado de la partida -->
+          <span class="result-bar" id="result-bar" hidden></span>
+        </div>
+
+        <svg id="graph" class="graph" preserveAspectRatio="none" aria-label="Evaluación a lo largo de la partida"></svg>
+
+        <div class="movelist" id="movelist"></div>
+      </div>
+
+      <!-- Pestaña Resumen: recuento por clasificación -->
+      <div class="ap-body ap-pad" data-pane="summary" hidden>
+        <div class="counts-head"><span>Blancas</span><span></span><span>Negras</span></div>
+        <div class="counts" id="counts"></div>
+      </div>
+
+      <!-- Pestaña Momentos clave -->
+      <div class="ap-body ap-pad" data-pane="moments" id="moments-card" hidden>
+        <div id="moments"></div>
+      </div>
+
+      <div class="legend-pop" id="legend-pop" hidden></div>
+
+      <!-- Controles fijos al pie del panel -->
+      <footer class="ap-foot">
+        <!-- Navegación: ⏮ ◀ [anterior · actual · siguiente] ▶ ⏭ -->
+        <div class="nav">
+          <button class="nav-btn" id="nav-first" title="Primera jugada (Inicio)" aria-label="Primera jugada">⏮</button>
+          <button class="nav-btn" id="nav-prev" title="Anterior (←)" aria-label="Anterior">◀</button>
+          <div class="move-scrub" id="move-scrub">
+            <span class="scrub-tok scrub-prev" id="scrub-prev"></span>
+            <span class="scrub-tok scrub-current" id="scrub-current">Inicio</span>
+            <span class="scrub-tok scrub-next" id="scrub-next"></span>
+          </div>
+          <button class="nav-btn" id="nav-next" title="Siguiente (→)" aria-label="Siguiente">▶</button>
+          <button class="nav-btn" id="nav-last" title="Última jugada (Fin)" aria-label="Última jugada">⏭</button>
+        </div>
+
+        <div class="bottom-actions">
+          <button class="btn-action" id="act-legend" aria-label="Técnicas" title="Ver qué significa cada símbolo">
+            <span class="act-icon">🏷️</span><span>Técnicas</span>
+          </button>
+          <button class="btn-action" id="act-toggle-best" aria-label="Mostrar u ocultar la mejor jugada" title="Mostrar u ocultar la jugada recomendada en el tablero">
+            <span class="act-icon">👁️</span><span id="act-toggle-best-label">Mostrar</span>
+          </button>
+          <button class="btn-action" id="act-jump-issue" aria-label="Siguiente momento a mejorar" title="Ir al siguiente momento a mejorar">
+            <span class="act-icon">★</span><span>Mejor</span>
+          </button>
+          <button class="btn-action" id="nav-flip" aria-label="Voltear tablero" title="Voltear tablero">
+            <span class="act-icon">⇅</span><span>Voltear</span>
+          </button>
+          <button class="btn btn-primary btn-action-main" id="act-next">Siguiente</button>
+        </div>
+      </footer>
+    </aside>
+   </div>
+  </main>
+
+  <script type="module" src="/js/review.js"></script>
+</body>
+</html>

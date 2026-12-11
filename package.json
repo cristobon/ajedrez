@@ -1,0 +1,85 @@
+{
+  "name": "chess-review",
+  "version": "1.0.0",
+  "description": "Ajedrez contra Stockfish con revisión de partida estilo chess.com",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test \"test/*.test.js\"",
+    "engine:check": "node scripts/engine-check.js",
+    "desktop": "electron electron/main.js",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win",
+    "dist": "electron-builder --mac --win"
+  },
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "dependencies": {
+    "@lichess-org/chessground": "^10.1.1",
+    "better-sqlite3": "^13.2.0",
+    "chess-eco-codes": "^0.0.0",
+    "chess.js": "^1.4.0",
+    "express": "^5.2.1",
+    "stockfish": "^18.0.8"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "Ajedrez",
+  "build": {
+    "appId": "cl.ajedrez.review",
+    "productName": "Ajedrez",
+    "extraMetadata": {
+      "main": "electron/main.js"
+    },
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**",
+      "src/**",
+      "public/**",
+      "sql.sql",
+      "package.json",
+      "CREDITOS.md",
+      "!**/.DS_Store",
+      "!node_modules/stockfish/bin/!(stockfish-*-single.js|stockfish-*-single.wasm)"
+    ],
+    "asarUnpack": [
+      "node_modules/stockfish/**"
+    ],
+    "npmRebuild": false,
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.board-games"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Ajedrez"
+    }
+  }
+}

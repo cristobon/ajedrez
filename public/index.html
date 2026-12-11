@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ajedrez · Jugar y revisar</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">♞ Ajedrez</a>
+    <div class="spacer"></div>
+  </header>
+
+  <main class="wrap home">
+    <section class="panel new-game">
+      <h1>Nueva partida</h1>
+      <p class="muted small">Juega contra Stockfish y al terminar revisa cada jugada.</p>
+
+      <label class="field">
+        <span>Nivel del rival</span>
+        <select id="level"></select>
+      </label>
+
+      <label class="field">
+        <span>Tus piezas</span>
+        <select id="color">
+          <option value="white">Blancas</option>
+          <option value="black">Negras</option>
+          <option value="random">Aleatorio</option>
+        </select>
+      </label>
+
+      <button id="start" class="btn btn-primary" style="width:100%">Empezar a jugar</button>
+      <p id="start-error" class="small" style="color:var(--danger);margin:.75rem 0 0" hidden></p>
+
+      <div class="divider"><span>o</span></div>
+
+      <button id="open-import" class="btn" style="width:100%">⬆ Importar partidas</button>
+      <p class="muted small" style="margin:.5rem 0 0">
+        Trae tus partidas de Chess.com (sin contraseña) o pega/sube un PGN, y revísalas
+        aquí con el mismo detalle que Game Review.
+      </p>
+    </section>
+
+    <section class="panel history">
+      <h2>Tus partidas</h2>
+      <div id="games"><p class="empty-state">Cargando…</p></div>
+    </section>
+  </main>
+
+  <!-- Importar partidas -->
+  <div class="modal-backdrop" id="import-modal" hidden>
+    <div class="modal import-modal">
+      <div class="import-head">
+        <h2>Importar partidas</h2>
+        <button class="btn btn-sm" id="import-close" title="Cerrar">✕</button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="chesscom" role="tab">Chess.com</button>
+        <button class="tab" data-tab="pgn" role="tab">Pegar / subir PGN</button>
+      </div>
+
+      <!-- Chess.com -->
+      <div class="tab-panel" data-panel="chesscom">
+        <p class="muted small">
+          Usa la API pública de Chess.com: no hace falta contraseña ni cuenta de
+          desarrollador. Pon tu usuario para ver todo tu historial, o pega
+          directamente el enlace de una partida concreta.
+        </p>
+        <div class="row">
+          <input id="cc-username" placeholder="Usuario de Chess.com, o el enlace de una partida" autocomplete="off">
+          <button id="cc-connect" class="btn btn-primary">Conectar</button>
+        </div>
+        <p class="small" id="cc-status" style="min-height:1.2em"></p>
+
+        <div id="cc-profile" hidden>
+          <div class="cc-profile-row">
+            <img id="cc-avatar" class="cc-avatar" alt="" hidden>
+            <div>
+              <div id="cc-name" style="font-weight:700"></div>
+              <div class="muted small" id="cc-ratings"></div>
+            </div>
+            <div class="spacer"></div>
+            <label class="field" style="margin:0">
+              <span>Mes</span>
+              <select id="cc-month"></select>
+            </label>
+          </div>
+
+          <div id="cc-games" class="cc-games"><p class="empty-state small">Elige un mes.</p></div>
+
+          <div class="row" style="margin-top:.6rem">
+            <button id="cc-select-all" class="btn btn-sm">Seleccionar todas</button>
+            <div class="spacer"></div>
+            <button id="cc-import" class="btn btn-primary" disabled>Importar seleccionadas</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PGN -->
+      <div class="tab-panel" data-panel="pgn" hidden>
+        <p class="muted small">Vale un PGN de Chess.com, Lichess o cualquier otro sitio, con una o varias partidas.</p>
+        <label class="field">
+          <span>Pega el PGN aquí</span>
+          <textarea id="pgn-text" rows="7" placeholder="[Event &quot;...&quot;]&#10;...&#10;1. e4 e5 2. Nf3 ..."></textarea>
+        </label>
+        <label class="field">
+          <span>…o sube uno o varios archivos .pgn</span>
+          <input type="file" id="pgn-file" accept=".pgn,.txt" multiple>
+        </label>
+        <label class="field">
+          <span>Tu nombre de usuario en el PGN (opcional, para saber tu color)</span>
+          <input id="pgn-username" placeholder="p. ej. tu usuario de Chess.com o Lichess" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Si no aparece, ¿con qué color jugaste normalmente?</span>
+          <select id="pgn-color">
+            <option value="white">Blancas</option>
+            <option value="black">Negras</option>
+          </select>
+        </label>
+        <button id="pgn-import" class="btn btn-primary" style="width:100%">Importar</button>
+      </div>
+
+      <div id="import-result" class="import-result" hidden></div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/home.js"></script>
+</body>
+</html>

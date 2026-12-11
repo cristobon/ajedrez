@@ -1,0 +1,189 @@
+/* Portada: nueva partida + historial */
+
+.home {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .home { grid-template-columns: 1fr; }
+}
+
+.game-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: .85rem;
+  padding: .7rem .25rem;
+  border-bottom: 1px solid var(--border);
+}
+.game-row:last-child { border-bottom: none; }
+
+.game-row .result {
+  width: 30px; height: 30px;
+  display: grid; place-items: center;
+  border-radius: 5px;
+  font-weight: 800;
+  font-size: .85rem;
+  background: var(--panel-2);
+}
+.game-row .result.win  { background: rgba(129, 182, 76, .2);  color: var(--accent); }
+.game-row .result.loss { background: rgba(250, 65, 45, .16);  color: var(--danger); }
+.game-row .result.draw { background: rgba(168, 164, 158, .18); color: var(--muted); }
+
+.game-row .info { min-width: 0; }
+.game-row .title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.game-row .sub { font-size: .8rem; color: var(--muted); }
+
+.tag-source {
+  font-size: .65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .05rem .3rem;
+  margin-left: .4rem;
+  vertical-align: middle;
+}
+
+.game-row .actions { display: flex; gap: .4rem; }
+
+.reviewed {
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--accent);
+  border: 1px solid rgba(129, 182, 76, .4);
+  border-radius: 999px;
+  padding: .1rem .45rem;
+}
+
+/* --- Separador "o" entre jugar e importar --------------------------------- */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: 1rem 0;
+  color: var(--faint);
+  font-size: .8rem;
+}
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* --- Modal de importación -------------------------------------------------- */
+.import-modal {
+  max-width: 620px;
+  text-align: left;
+  max-height: min(88vh, 720px);
+  display: flex;
+  flex-direction: column;
+}
+.import-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: .75rem;
+}
+.import-head h2 { margin: 0; }
+
+.tabs {
+  display: flex;
+  gap: .35rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+.tab {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  padding: .5rem .25rem;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--text); border-bottom-color: var(--accent); }
+
+.tab-panel { overflow-y: auto; }
+
+.tab-panel textarea {
+  width: 100%;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .8rem;
+}
+.tab-panel input[type="file"] { width: 100%; }
+
+.cc-profile-row {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: .75rem 0;
+}
+.cc-avatar {
+  width: 40px; height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.cc-games {
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.cc-game {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: .6rem;
+  padding: .5rem .6rem;
+  border-bottom: 1px solid var(--border);
+  font-size: .85rem;
+}
+.cc-game input[type="checkbox"] { width: 16px; height: 16px; }
+.cc-game:last-child { border-bottom: none; }
+.cc-game.disabled { opacity: .5; }
+.cc-game.highlight { background: rgba(129, 182, 76, .12); box-shadow: inset 3px 0 var(--accent); }
+.cc-game .cc-result {
+  width: 22px; height: 22px;
+  border-radius: 4px;
+  display: grid; place-items: center;
+  font-weight: 800;
+  font-size: .7rem;
+  background: var(--panel-2);
+}
+.cc-game .cc-result.win  { background: rgba(129, 182, 76, .2);  color: var(--accent); }
+.cc-game .cc-result.loss { background: rgba(250, 65, 45, .16);  color: var(--danger); }
+.cc-game .cc-result.draw { background: rgba(168, 164, 158, .18); color: var(--muted); }
+.cc-game .cc-info { min-width: 0; }
+.cc-game .cc-opponent { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-game .cc-meta { font-size: .75rem; color: var(--muted); }
+.cc-game .cc-already { font-size: .7rem; color: var(--accent); white-space: nowrap; }
+.cc-game .cc-reason { font-size: .7rem; color: var(--danger); white-space: nowrap; }
+
+.import-result {
+  margin-top: .85rem;
+  padding: .6rem .75rem;
+  border-radius: 6px;
+  background: var(--panel-2);
+  font-size: .85rem;
+  white-space: pre-line;
+}
+.import-result.err { color: var(--danger); }

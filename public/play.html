@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jugando · Ajedrez</title>
+  <link rel="stylesheet" href="/vendor/chessground.base.css">
+  <link rel="stylesheet" href="/vendor/chessground.brown.css">
+  <link rel="stylesheet" href="/vendor/chessground.cburnett.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/play.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
+</head>
+<body class="play-page">
+  <header class="topbar">
+    <a class="brand" href="/">♞ Ajedrez</a>
+    <div class="spacer"></div>
+    <button id="restart" type="button" class="icon-btn" aria-label="Reiniciar partida" title="Reiniciar partida">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/>
+      </svg>
+    </button>
+    <div class="sound-slot" id="sound-slot"></div>
+    <span id="status-pill" class="status-pill">Cargando…</span>
+  </header>
+
+  <main class="play">
+   <div class="play-grid">
+    <div class="board-column">
+      <!-- Tablero de exploración del entrenador: otra instancia de tablero
+           encima de la partida. Nada de lo que se haga aquí la modifica. -->
+      <div id="explorer" class="explorer" hidden>
+        <div class="explorer-head">
+          <div class="explorer-titles">
+            <div class="explorer-title" data-explorer="title">Vista de análisis</div>
+            <div class="explorer-step" data-explorer="step"></div>
+          </div>
+          <span class="explorer-note">La partida no cambia</span>
+          <button type="button" class="icon-btn" data-explorer="close" aria-label="Cerrar vista de análisis" title="Cerrar (Esc)">✕</button>
+        </div>
+        <div class="explorer-board-area">
+          <div class="cg-wrap" data-explorer="board"></div>
+        </div>
+        <div class="explorer-foot">
+          <div class="segmented" data-explorer="lines" role="radiogroup" aria-label="Línea a explorar">
+            <button type="button" role="radio" data-line="best" aria-checked="true">Mejor jugada</button>
+            <button type="button" role="radio" data-line="played" aria-checked="false">Tu jugada</button>
+          </div>
+          <div class="explorer-nav" data-explorer="nav">
+            <button type="button" class="btn btn-sm" data-nav="first" aria-label="Inicio de la línea">⏮</button>
+            <button type="button" class="btn btn-sm" data-nav="prev" aria-label="Jugada anterior">◀</button>
+            <button type="button" class="btn btn-sm" data-nav="next" aria-label="Jugada siguiente">▶</button>
+            <button type="button" class="btn btn-sm" data-nav="last" aria-label="Final de la línea">⏭</button>
+          </div>
+          <div class="explorer-status" data-explorer="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="player" id="player-top">
+        <div class="avatar">🤖</div>
+        <div class="player-info">
+          <div class="player-name" id="top-name">Stockfish</div>
+          <div class="captured" id="top-captured"></div>
+        </div>
+      </div>
+
+      <div class="board-area">
+        <div id="board" class="cg-wrap"></div>
+      </div>
+
+      <div class="player" id="player-bottom">
+        <div class="avatar">🧑</div>
+        <div class="player-info">
+          <div class="player-name" id="bottom-name">Tú</div>
+          <div class="captured" id="bottom-captured"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side panel">
+      <div class="side-head">
+        <h2 id="game-title">Partida</h2>
+        <button id="flip" class="btn btn-sm" title="Voltear tablero">⇅</button>
+      </div>
+
+      <div class="mode-row">
+        <span id="side-label">Tus piezas</span>
+        <div id="side-picker" class="segmented" role="radiogroup" aria-labelledby="side-label">
+          <button type="button" role="radio" data-color="white" aria-checked="true">Blancas</button>
+          <button type="button" role="radio" data-color="black" aria-checked="false">Negras</button>
+        </div>
+      </div>
+      <div class="mode-row">
+        <label class="switch">
+          <input type="checkbox" id="manual-toggle" role="switch" aria-describedby="manual-state">
+          <span class="switch-track" aria-hidden="true"></span>
+          <span>Modo rival manual</span>
+        </label>
+        <span id="manual-state" class="switch-state">Desactivado</span>
+      </div>
+      <div class="mode-row">
+        <label class="switch">
+          <input type="checkbox" id="hint-toggle" role="switch" aria-describedby="hint-state" checked>
+          <span class="switch-track" aria-hidden="true"></span>
+          <span>Mostrar mejor jugada</span>
+        </label>
+        <span id="hint-state" class="switch-state on">Activado</span>
+      </div>
+
+      <div class="mode-row">
+        <label class="switch">
+          <input type="checkbox" id="coach-toggle" role="switch" aria-describedby="coach-state" checked>
+          <span class="switch-track" aria-hidden="true"></span>
+          <span>Valorar mis jugadas</span>
+        </label>
+        <span id="coach-state" class="switch-state on">Activado</span>
+      </div>
+      <div class="mode-row">
+        <label class="switch">
+          <input type="checkbox" id="trainer-toggle" role="switch" aria-describedby="trainer-state">
+          <span class="switch-track" aria-hidden="true"></span>
+          <span>Modo entrenador</span>
+        </label>
+        <span id="trainer-state" class="switch-state">Desactivado</span>
+      </div>
+
+      <div id="movelist" class="movelist"></div>
+
+      <!-- Feedback de la última jugada propia. El hueco se reserva siempre que
+           está activado, para que el panel no salte al llegar el análisis. -->
+      <section id="coach-card" class="coach" aria-live="polite"></section>
+
+      <section id="hint-panel" class="hint" aria-live="polite">
+        <div class="hint-head">
+          <h3>💡 Mejor jugada</h3>
+        </div>
+        <div id="hint-body" class="hint-body" hidden></div>
+      </section>
+
+      <div class="side-actions">
+        <button id="coach-summary" type="button" class="btn btn-sm">Analizar partida</button>
+        <a id="pgn" class="btn btn-sm" download="partida.pgn">Descargar PGN</a>
+        <button id="resign" class="btn btn-sm btn-danger">Abandonar</button>
+      </div>
+    </aside>
+   </div>
+  </main>
+
+  <div id="end-modal" class="modal-backdrop" hidden>
+    <div class="modal">
+      <h2 id="end-title">Partida terminada</h2>
+      <p class="sub" id="end-reason"></p>
+      <div class="actions">
+        <a id="end-review" class="btn btn-primary" href="#">Revisar partida</a>
+        <button id="end-coach" type="button" class="btn">Resumen del entrenador</button>
+        <button id="end-restart" class="btn">Jugar otra vez</button>
+        <a class="btn" href="/">Volver al inicio</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="summary-modal" class="modal-backdrop" hidden>
+    <div class="modal coach-summary" role="dialog" aria-modal="true" aria-labelledby="summary-title">
+      <div class="coach-summary-head">
+        <h2 id="summary-title">Análisis de tus jugadas</h2>
+        <button type="button" class="icon-btn" id="summary-close" aria-label="Cerrar resumen">✕</button>
+      </div>
+      <div id="summary-body" class="coach-summary-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/play.js"></script>
+</body>
+</html>
